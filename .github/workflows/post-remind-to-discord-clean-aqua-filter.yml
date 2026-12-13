@@ -3,7 +3,7 @@ name: Discord reminder to clean aqua filter
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 21 * * 5" # 金曜日の21:00に実行
+    - cron: "0 12 * * 5" # 金曜日21:00 JSTに実行 (GitHub ActionsのcronはUTCのため12:00 UTC)
 
 jobs:
   build:
