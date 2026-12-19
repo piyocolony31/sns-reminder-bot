@@ -13,8 +13,18 @@ jobs:
         run: |
           ASSIGNEES=("担当はY！" "担当はH！")
           ASSIGNEE=${ASSIGNEES[$((RANDOM % 2))]}
-          PAYLOAD=$(jq -n --arg content "🐥 < AQUAのフィルター掃除をするﾋﾟﾖ！ ${ASSIGNEE} @everyone" '{content: $content, allowed_mentions: {parse: ["everyone"]}}')
-          curl -H "Content-Type: application/json" \
+          # GitHub Actionsのscheduleは数時間遅れることがある。夜中(23時〜8時JST)に
+          # 実行された場合は@everyoneを付けず、静かに送る。
+          HOUR_JST=$((10#$(TZ=Asia/Tokyo date +%H)))
+          if [ "$HOUR_JST" -ge 23 ] || [ "$HOUR_JST" -lt 8 ]; then
+            MENTION=""
+            PARSE='[]'
+          else
+            MENTION=" @everyone"
+            PARSE='["everyone"]'
+          fi
+          PAYLOAD=$(jq -n --arg content "🐥 < AQUAのフィルター掃除をするﾋﾟﾖ！ ${ASSIGNEE}${MENTION}" --argjson parse "$PARSE" '{content: $content, allowed_mentions: {parse: $parse}}')
+          curl -fsS -H "Content-Type: application/json" \
           -X POST \
           -d "$PAYLOAD" \
           ${{ secrets.DISCORD_CLEAN_AQUA_WEBHOOK_URL }}
